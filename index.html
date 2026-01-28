@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Assign User Access Rights</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4>Assign User Access Rights</h4>
+        <a href="view.html" class="btn btn-primary">View Access</a>
+    </div>
+
+    <!-- User Selection -->
+    <div class="mb-4">
+        <select id="userSelect" class="form-select">
+            <option value="">-- Select User --</option>
+        </select>
+    </div>
+
+    <!-- Permissions Table -->
+    <form id="permissionsForm" style="display:none;">
+        <input type="hidden" name="user_id" id="user_id">
+        <table id="accessTable" class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Access Right</th>
+                    <th class="text-center">Allow</th>
+                    <th class="text-center">Not Allow</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div class="text-end">
+            <button type="submit" class="btn btn-success">Save</button>
+        </div>
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+$(document).ready(function() {
+
+    const users = [
+        { id: 1, name: "Ali", email: "ali@gmail.com" },
+        { id: 2, name: "Abu", email: "abu@gmail.com" },
+        { id: 3, name: "Siti", email: "siti@gmail.com" }
+    ];
+
+    const accessRights = [
+        { key: 'create_po', label: 'Create PO' },
+        { key: 'create_so', label: 'Create SO' },
+        { key: 'create_do', label: 'Create DO' },
+        { key: 'create_pod', label: 'Create POD' },
+        { key: 'create_invoice', label: 'Create Invoice' },
+        { key: 'create_return_request', label: 'Create Return Request' },
+        { key: 'create_return_order', label: 'Create Return Order' },
+        { key: 'create_credit_note', label: 'Create Credit Note' },
+        { key: 'manage_user', label: 'Manage User (CRUD)' }
+    ];
+
+    let permissionsData = JSON.parse(localStorage.getItem('permissionsData')) || {
+        1: { create_po:1, create_so:0, create_do:1, create_pod:0, create_invoice:1, create_return_request:0, create_return_order:1, create_credit_note:0, manage_user:1 },
+        2: { create_po:0, create_so:1, create_do:0, create_pod:1, create_invoice:0, create_return_request:1, create_return_order:0, create_credit_note:1, manage_user:0 },
+        3: { create_po:1, create_so:1, create_do:1, create_pod:1, create_invoice:1, create_return_request:1, create_return_order:1, create_credit_note:1, manage_user:1 }
+    };
+
+    // Populate user dropdown
+    users.forEach(u => {
+        $('#userSelect').append(`<option value="${u.id}">${u.name} (${u.email})</option>`);
+    });
+
+    const table = $('#accessTable').DataTable({
+        paging: false,
+        searching: false,
+        info: false
+    });
+
+    function loadPermissions(userId) {
+        if(!userId) { $('#permissionsForm').hide(); return; }
+        $('#permissionsForm').show();
+        $('#user_id').val(userId);
+
+        table.clear().draw();
+
+        accessRights.forEach(right => {
+            const value = permissionsData[userId][right.key];
+            table.row.add([
+                right.label,
+                `<input type="radio" name="${right.key}" value="1" ${value==1?'checked':''}>`,
+                `<input type="radio" name="${right.key}" value="0" ${value==0?'checked':''}>`
+            ]).draw(false);
+        });
+    }
+
+    $('#userSelect').change(function() {
+        const userId = $(this).val();
+        loadPermissions(userId);
+    });
+
+    $('#permissionsForm').submit(function(e) {
+        e.preventDefault();
+        const userId = $('#user_id').val();
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you want to save these permissions?",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, save it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if(result.isConfirmed){
+                accessRights.forEach(right => {
+                    const value = $(`input[name="${right.key}"]:checked`).val();
+                    permissionsData[userId][right.key] = parseInt(value);
+                });
+                localStorage.setItem('permissionsData', JSON.stringify(permissionsData));
+                Swal.fire('Saved!', 'Permissions have been saved.', 'success').then(() => location.reload());
+            }
+        });
+    });
+
+});
+</script>
+</body>
+</html>

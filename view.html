@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View User Access Rights</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4>User Access Rights</h4>
+        <a href="index.html" class="btn btn-secondary">Back</a>
+    </div>
+
+    <table id="viewAccessTable" class="table table-bordered table-striped">
+        <thead class="table-dark"></thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+$(document).ready(function(){
+
+    const users = [
+        { id: 1, name: "Ali", email: "ali@gmail.com" },
+        { id: 2, name: "Abu", email: "abu@gmail.com" },
+        { id: 3, name: "Siti", email: "siti@gmail.com" }
+    ];
+
+    const accessRights = [
+        { key: 'create_po', label: 'Create PO' },
+        { key: 'create_so', label: 'Create SO' },
+        { key: 'create_do', label: 'Create DO' },
+        { key: 'create_pod', label: 'Create POD' },
+        { key: 'create_invoice', label: 'Create Invoice' },
+        { key: 'create_return_request', label: 'Create Return Request' },
+        { key: 'create_return_order', label: 'Create Return Order' },
+        { key: 'create_credit_note', label: 'Create Credit Note' },
+        { key: 'manage_user', label: 'Manage User (CRUD)' }
+    ];
+
+    let permissionsData = JSON.parse(localStorage.getItem('permissionsData')) || {};
+
+    // Build table header
+    let thead = '<tr><th>User</th>';
+    accessRights.forEach(r => thead += `<th>${r.label}</th>`);
+    thead += '</tr>';
+    $('#viewAccessTable thead').html(thead);
+
+    // Build table body
+    let tbody = '';
+    users.forEach(u => {
+        tbody += `<tr><td>${u.name}</td>`;
+        accessRights.forEach(r => {
+            const val = permissionsData[u.id] && permissionsData[u.id][r.key] ? 'Yes' : 'No';
+            tbody += `<td style="text-align:center">${val}</td>`;
+        });
+        tbody += '</tr>';
+    });
+    $('#viewAccessTable tbody').html(tbody);
+
+    $('#viewAccessTable').DataTable({ paging:true, searching:true, info:true });
+
+});
+</script>
+</body>
+</html>
